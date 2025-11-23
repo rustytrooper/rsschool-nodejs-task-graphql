@@ -1,6 +1,7 @@
 import { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
-import { buildSchema, graphql } from 'graphql';
+import { graphql } from 'graphql';
+import { schema } from './combineSchema.js';
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   let { prisma } = fastify;
@@ -15,15 +16,14 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
       },
     },
     async handler(req) {
-      // const { query, variables } = req.body;
-      // const result = await graphql({
-      //   schema,
-      //   source: query,
-      //   rootValue,
-      //   variableValues: variables,
-      //   contextValue: { prisma },
-      // });
-      // return result;
+      const { query, variables } = req.body;
+      const result = await graphql({
+        schema,
+        source: query,
+        variableValues: variables,
+        contextValue: { prisma },
+      });
+      return result;
     },
   });
 };
